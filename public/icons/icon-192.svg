@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="36" fill="#166534"/>
+  <circle cx="96" cy="76" r="34" fill="#fef3c7"/>
+  <path d="M24 146 Q96 106 168 146 L168 192 L24 192 Z" fill="#15803d"/>
+  <path d="M24 164 Q96 130 168 164 L168 192 L24 192 Z" fill="#92400e"/>
+  <text x="96" y="88" text-anchor="middle" font-size="34" font-family="sans-serif" font-weight="bold" fill="#166534">MP</text>
+</svg>

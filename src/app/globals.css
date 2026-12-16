@@ -1,0 +1,67 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  --bg: #f6faf5;
+  --surface: #ffffff;
+  --surface-muted: #eef5ec;
+  --text: #162418;
+  --text-muted: #4b5d4e;
+  --border: #cfe0ce;
+  --primary: #166534;
+  --primary-hover: #14532d;
+  --earth: #92400e;
+  --earth-soft: #fef3c7;
+}
+
+.dark {
+  --bg: #0c140e;
+  --surface: #142016;
+  --surface-muted: #1b2c1e;
+  --text: #edf5ee;
+  --text-muted: #a7bca9;
+  --border: #2a402d;
+  --primary: #22c55e;
+  --primary-hover: #16a34a;
+  --earth: #f59e0b;
+  --earth-soft: #2e2108;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Noto Sans Devanagari", "Segoe UI", system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+}
+
+.low-bandwidth * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.card-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  min-height: 44px;
+  padding: 0.625rem 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.dark .btn-primary {
+  color: #052e16;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+}

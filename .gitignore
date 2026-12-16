@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+dist/
+.env
+.env.local
+.env.*.local
+*.log
+*.tsbuildinfo
+db/*.db
+db/*.db-wal
+db/*.db-shm
+__pycache__/
+*/__pycache__/
+*.pyc
+.cache/
+data_cache/
