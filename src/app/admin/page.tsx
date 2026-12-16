@@ -24,6 +24,14 @@ export default function AdminPage() {
   const [cfgSaved, setCfgSaved] = useState("");
 
   const loadAll = async () => {
+    const meRes = await fetch("/api/auth/me", { cache: "no-store" });
+    const meData = await meRes.json().catch(() => ({ user: null }));
+    const role = meData?.user?.role;
+    if (!role || !["super_admin", "district_moderator", "village_moderator", "support_agent"].includes(role)) {
+      setAuthError("प्रशासन डैशबोर्ड देखने के लिए Super Admin / Moderator के रूप में लॉगिन करें।");
+      return;
+    }
+
     const res = await fetch("/api/admin/overview");
     if (res.status === 401 || res.status === 403) {
       setAuthError("प्रशासन डैशबोर्ड देखने के लिए Super Admin / Moderator के रूप में लॉगिन करें।");

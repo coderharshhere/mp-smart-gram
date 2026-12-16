@@ -1,23 +1,16 @@
-# MP Smart Gram – Official Government Data Sources & Integration Status Registry
+# MP Smart Gram – Official Data Sources & Integration Status Registry
 
-This platform never bypasses CAPTCHAs, logins, or government portal restrictions, and never fabricates financial or project records.
+This platform never bypasses CAPTCHAs, logins, TLS restrictions, or government portal terms of use, and never fabricates financial or project records.
 
-| Source | Official URL | Integration Mode | Status | Notes & Limitations |
+| Source | Official URL | Integration Mode | Current Status | Notes & Authorization Workflow |
 | --- | --- | --- | --- | --- |
-| Local Government Directory (LGD) | https://lgdirectory.gov.in/ | Open-Data Parquet Mirror | **Connected (Live Synced)** | Full MP Districts, Tehsils, Blocks, Gram Panchayats, Villages & Pincodes synced with LGD codes. |
-| Open-Meteo Weather | https://open-meteo.com/ | Public REST API | **Connected (Live)** | Real-time & 7-day forecast with Hindi alerts & crop advisories; ~11 km model resolution. |
-| AGMARKNET / Data.gov.in | https://agmarknet.gov.in/ | Public REST API | **Requires `DATA_GOV_API_KEY`** | Falls back to clearly labeled Reference/Cached MP Mandi dataset when key is unset. |
-| MP Mandi Board | https://mandiboard.mp.gov.in/ | Portal + CSV Import | **Manual Import Ready** | Direct unauthenticated API unavailable; official bulletins importable in Admin. |
-| e-NAM | https://www.enam.gov.in/ | Portal Link | **Requires Govt Authorization** | Direct portal link provided. |
-| eGramSwaraj | https://egramswaraj.gov.in/ | Verified CSV/JSON Import + Portal Link | **Manual Import Ready** | Official GPDP & financial CSV reports can be uploaded via `/admin`; sample reference rows clearly labeled. |
-| MP Panchayat Darpan | https://mppanchayatdarpan.gov.in/ | Portal Link + CSV Import | **Requires Govt Authorization** | Portal uses session/CAPTCHA; direct official portal link provided. |
-| MGNREGA | https://nrega.nic.in/ | Portal Link + CSV Import | **Manual Import Ready** | Official MIS CSV imports supported in Admin. |
-| AuditOnline | https://auditonline.gov.in/ | Portal Link | **Requires Govt Authorization** | Direct link per Gram Panchayat for statutory audit reports. |
-| Gram Manchitra | https://grammanchitra.gov.in/ | Portal Link | **Requires Govt Authorization** | Supplemented with OpenStreetMap + Leaflet interactive map. |
-| PMAY-G | https://pmayg.nic.in/ | Portal Link + CSV Import | **Manual Import Ready** | Included in Scheme Finder & Admin CSV importer. |
-| Jal Jeevan Mission | https://ejalshakti.gov.in/ | Portal Link + CSV Import | **Manual Import Ready** | Included in project tracking & Admin CSV importer. |
-| PFMS | https://pfms.nic.in/ | Portal Link | **Requires Govt Authorization** | Citizen-facing DBT check opens official PFMS portal directly. |
-| MP Bhulekh | https://webgis2.mpbhulekh.gov.in/ | Portal Link + Hindi Guide | **Requires Govt Authorization** | Step-by-step Khasra/Khatauni/B-1 guide in Kisan Seva Kendra. |
-| MP e-Uparjan | https://mpeuparjan.mp.gov.in/ | Portal Link + Hindi Guide | **Requires Govt Authorization** | MSP procurement & registration guidance in Kisan Seva Kendra. |
-| API Setu | https://apisetu.gov.in/ | Institutional OAuth API | **Requires Govt Authorization** | Requires partner onboarding credentials. |
-| Copernicus Sentinel-2 | https://dataspace.copernicus.eu/ | REST API | **Requires Credentials** | Cloud cover, 10m resolution & revisit delay caveats explicitly shown. |
+| Local Government Directory (LGD) | https://lgdirectory.gov.in/ | Open-Data Parquet Mirror | **Connected (Live Synced)** | **55** MP Districts, **445** Tehsils, **313** Blocks, **23,011** Gram Panchayats & **57,502** Villages synced with LGD codes. |
+| Microsoft Planetary Computer STAC | https://planetarycomputer.microsoft.com/api/stac/v1 | Public STAC REST + SAS Signing | **Connected (Live)** | Keyless Sentinel-2 L2A & Landsat 8/9 imagery, SCL/QA_PIXEL cloud masking, Rasterio/NumPy NDVI/NDMI/EVI/NDWI computation & caching. |
+| Open-Meteo Weather | https://open-meteo.com/ | Public REST API | **Connected (Live)** | Real-time & 7-day forecast with Hindi alerts & crop advisories. |
+| OpenStreetMap Overpass API | https://overpass-api.de/ | Public Overpass REST API | **Connected (Live)** | Live nearby schools, clinics, banks & markets around any MP village. |
+| NeGD India Stack Local (MP) | https://negd.gov.in/isl/Directory/statedata/337 | Public HTML Directory (`BeautifulSoup`) | **Connected (Live)** | Verified MP state digital governance directory & Panchayat Darpan official nodal contact (`epanchayat@mp.gov.in`). |
+| AGMARKNET / Data.gov.in | https://data.gov.in/ | Official OGD REST API | **Connected when `DATA_GOV_API_KEY` is set** | Paginated statewide MP Mandi ingestion (1,000+ records verified with key); falls back to clearly labeled Reference dataset when unset. |
+| MP Panchayat Darpan | https://mppanchayatdarpan.gov.in/ | Authorized Web API + Bulk Fallback | **Requires Departmental Authorization** | Internal NIC/MP PRD Web API (`epanchayat@mp.gov.in`, V K Tripathi, `9425921500`); API Access Request Workflow built into `/admin`. |
+| eGramSwaraj (MoPR) | https://egramswaraj.gov.in/ | Authorized API + Bulk ZIP/CSV | **Requires Departmental Authorization** | Portal uses session/CAPTCHA forms & self-signed chain; statewide bulk `.zip`/`.csv` import supported in `/admin`. |
+| MGNREGA (MoRD) | https://nrega.nic.in/ | Authorized API + Bulk ZIP/CSV | **Requires Departmental Authorization** | Automated extraction throttled (`503`); statewide bulk `.zip`/`.csv` & configurable `NREGA_API_URL` supported. |
+| AuditOnline / Gram Manchitra / PMAY-G / JJM / PFMS / MP Bhulekh / MP e-Uparjan / API Setu | Respective `.gov.in` portals | Official Portal Links + Bulk Import | **Portal Links & Authorized Connectors** | Direct step-by-step Hindi instructions and verified links in `/kisan-seva` and `/schemes`. |
