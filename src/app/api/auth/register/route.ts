@@ -63,6 +63,7 @@ export async function POST(req: NextRequest) {
     const res = NextResponse.json(
       {
         ok: true,
+        token,
         user: profile?.user ?? { id: userId, fullName: body.fullName, role: "user" },
         preferredVillage: profile?.preferredVillage ?? null,
         needsLocationSetup: profile?.needsLocationSetup ?? true,

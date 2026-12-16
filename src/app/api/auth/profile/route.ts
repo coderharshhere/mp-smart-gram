@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
       preferredVillageLgd: body.preferredVillageLgd ?? null,
     });
 
-    const res = NextResponse.json({ ok: true, ...profile });
+    const res = NextResponse.json({ ok: true, token, ...profile });
     const isHttps = req.nextUrl.protocol === "https:" || req.headers.get("x-forwarded-proto") === "https";
     res.cookies.set(SESSION_COOKIE_NAME, token, {
       httpOnly: true,

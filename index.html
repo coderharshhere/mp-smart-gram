@@ -4,82 +4,98 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MP Smart Gram – डिजिटल गाँव, सशक्त किसान, समृद्ध मध्य प्रदेश</title>
-  <meta name="description" content="मध्य प्रदेश के 55 जिलों, 23,011 ग्राम पंचायतों व 57,502 गाँवों के लिए लाइव मौसम, उपग्रह फसल निगरानी (Planetary Computer), किसान सेवा केंद्र, योजनाएँ और Harsh Helper।" />
+  <meta name="description" content="मध्य प्रदेश के 55 जिलों, 23,011 ग्राम पंचायतों व 57,502 गाँवों के लिए लाइव मौसम, उपग्रह फसल निगरानी (Planetary Computer), AI ग्राम मित्र, लॉगिन, एडमिन डैशबोर्ड, किसान सेवा केंद्र और Harsh Helper।" />
   <link rel="icon" href="public/icons/icon-192.svg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    :root {
-      --bg: #f6faf5; --surface: #ffffff; --muted: #eef5ec; --text: #162418; --border: #cfe0ce; --primary: #166534;
-    }
-    .dark {
-      --bg: #0c140e; --surface: #142016; --muted: #1b2c1e; --text: #edf5ee; --border: #2a402d; --primary: #22c55e;
-    }
+    :root { --bg: #f6faf5; --surface: #ffffff; --muted: #eef5ec; --text: #162418; --border: #cfe0ce; }
+    .dark { --bg: #0c140e; --surface: #142016; --muted: #1b2c1e; --text: #edf5ee; --border: #2a402d; }
     body { background: var(--bg); color: var(--text); font-family: "Noto Sans Devanagari", system-ui, sans-serif; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; }
     .muted-box { background: var(--muted); border-radius: 0.75rem; }
-    .btn-primary { background: #166534; color: #fff; font-weight: 700; border-radius: 0.75rem; padding: 0.6rem 1.1rem; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; }
+    .btn-primary { background: #166534; color: #fff; font-weight: 700; border-radius: 0.75rem; padding: 0.55rem 1rem; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 42px; cursor: pointer; }
     .btn-primary:hover { background: #14532d; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <!-- Top Notice & Controls -->
   <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur">
     <div class="bg-green-800 text-white px-3 py-1.5 text-xs flex flex-wrap justify-between items-center gap-2">
-      <span>स्वतंत्र जन-सूचना एवं डिजिटल सहायता पहल (Harsh Computer) — सरकारी पोर्टल नहीं। सरकारी जानकारी निःशुल्क है।</span>
-      <span id="selected-badge" class="hidden bg-white/20 px-2 py-0.5 rounded font-semibold"></span>
+      <span>स्वतंत्र जन-सूचना एवं डिजिटल सहायता पहल (Harsh Computer) — सरकारी पोर्टल नहीं।</span>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="selected-badge" class="hidden bg-white/20 px-2 py-0.5 rounded font-semibold"></span>
+        <span id="user-badge" class="bg-white/20 px-2 py-0.5 rounded font-semibold">अतिथि (Guest)</span>
+        <span id="backend-badge" class="px-2 py-0.5 rounded font-semibold bg-amber-500 text-black">Static Mode</span>
+      </div>
     </div>
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <a href="#top" class="flex items-center gap-2.5">
+
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <a href="#top" class="flex items-center gap-2 shrink-0">
         <div class="w-10 h-10 rounded-xl bg-green-800 text-amber-100 flex items-center justify-center font-extrabold text-sm">MP</div>
         <div>
           <div class="font-bold text-base sm:text-lg text-green-900 dark:text-green-300">MP Smart Gram</div>
           <div class="text-[11px] opacity-75 hidden sm:block">डिजिटल गाँव, सशक्त किसान, समृद्ध मध्य प्रदेश</div>
         </div>
       </a>
-      <nav class="hidden md:flex items-center gap-3 text-sm font-semibold">
-        <a href="#village-select" class="hover:underline">गाँव चुनें</a>
-        <a href="#weather-section" class="hover:underline">लाइव मौसम</a>
-        <a href="#satellite-section" class="hover:underline">उपग्रह (STAC)</a>
+
+      <nav class="hidden lg:flex items-center gap-3 text-xs font-bold">
+        <a href="#village-select" class="hover:underline">गाँव व विकास</a>
+        <a href="#auth-section" class="hover:underline text-green-800 dark:text-green-300">लॉगिन / खाता</a>
+        <a href="#admin-section" class="hover:underline text-amber-800 dark:text-amber-300">Admin Panel</a>
+        <a href="#ai-section" class="hover:underline">AI Gram Mitra</a>
+        <a href="#weather-section" class="hover:underline">मौसम / मंडी</a>
+        <a href="#satellite-section" class="hover:underline">उपग्रह STAC</a>
         <a href="#kisan-seva-section" class="hover:underline">किसान सेवा</a>
         <a href="#schemes-section" class="hover:underline">योजनाएँ</a>
-        <a href="#mandi-section" class="hover:underline">मंडी भाव</a>
-        <a href="#diary-section" class="hover:underline">किसान डायरी</a>
+        <a href="#community-section" class="hover:underline">शिकायत / बाजार</a>
         <a href="#harsh-helper-section" class="hover:underline">Harsh Helper</a>
       </nav>
-      <div class="flex items-center gap-2">
-        <button id="theme-toggle" type="button" class="px-3 py-2 rounded-lg border border-[var(--border)] text-xs font-semibold">डार्क/लाइट</button>
-        <a href="https://github.com/coderharshhere/mp-smart-gram" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg border border-[var(--border)] text-xs font-semibold hidden sm:inline-block">GitHub कोड</a>
+
+      <div class="flex items-center gap-1.5">
+        <button id="theme-toggle" type="button" class="px-2.5 py-2 rounded-lg border border-[var(--border)] text-xs font-semibold">थीम</button>
+        <a href="#auth-section" class="px-2.5 py-2 rounded-lg bg-green-800 text-white text-xs font-bold">लॉगिन</a>
+        <a href="#admin-section" class="px-2.5 py-2 rounded-lg border border-amber-500 text-xs font-bold">Admin</a>
       </div>
     </div>
   </header>
 
-  <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-8">
-    <!-- Hero -->
-    <section class="rounded-2xl bg-gradient-to-br from-green-900 via-green-800 to-emerald-900 text-white p-6 sm:p-8 shadow-lg">
-      <div class="inline-block px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-semibold mb-3">
-        Harsh Computer • 55 जिले • 23,011 ग्राम पंचायत • 57,502 गाँव (LGD सत्यापित)
+  <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-7">
+    <!-- Hero + Backend Connector Bar -->
+    <section class="rounded-2xl bg-gradient-to-br from-green-900 via-green-800 to-emerald-900 text-white p-6 shadow-lg space-y-4">
+      <div>
+        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-semibold mb-2">
+          Harsh Computer • 55 जिले • 23,011 ग्राम पंचायत • 57,502 गाँव (LGD सत्यापित)
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold">MP Smart Gram — सम्पूर्ण डिजिटल ग्राम एवं किसान प्लेटफॉर्म</h1>
+        <p class="mt-2 text-xs sm:text-sm text-green-100 max-w-4xl">
+          लॉगिन, रजिस्ट्रेशन (गाँव/जिला चयन), एडमिन डैशबोर्ड (Sync All MP), AI ग्राम मित्र, फसल रोग जांच, लाइव मौसम, Planetary Computer STAC उपग्रह निगरानी, किसान सेवा, योजनाएँ, मंडी भाव, शिकायतें, ग्रामीण बाजार, डिजिटल डायरी और Harsh Helper (8435273042) एक ही स्थान पर।
+        </p>
       </div>
-      <h1 class="text-2xl sm:text-4xl font-extrabold">MP Smart Gram — डिजिटल गाँव, सशक्त किसान, समृद्ध मध्य प्रदेश</h1>
-      <p class="mt-3 text-sm sm:text-base text-green-100 max-w-3xl">
-        मध्य प्रदेश के किसी भी गाँव का चयन करें और तुरंत **लाइव मौसम (Open-Meteo)**, **Microsoft Planetary Computer STAC उपग्रह फसल स्वास्थ्य**, **गाँव का नक्शा (OpenStreetMap)**, **किसान सेवा केंद्र**, **सरकारी योजनाएँ**, **मंडी भाव**, **किसान डिजिटल डायरी** और **Harsh Helper (8435273042)** सेवाएं प्राप्त करें।
-      </p>
-      <div class="mt-4 p-3 rounded-xl bg-black/25 text-xs text-amber-100">
-        <strong>GitHub Pages लाइव वेब संस्करण:</strong> यह पेज लाइव Open-Meteo मौसम, Microsoft Planetary Computer STAC उपग्रह छवियां, OpenStreetMap व सभी 57,502 LGD गाँव सीधे ब्राउज़र में चलाता है। पूर्ण डेटाबेस (SQLite/PostgreSQL), AI RAG, FastAPI Rasterio पिक्सेल विश्लेषण और Admin Sync के लिए <a href="https://github.com/coderharshhere/mp-smart-gram#quick-start-local-development" target="_blank" class="underline font-bold">GitHub README</a> के अनुसार Next.js + FastAPI सर्वर चलाएं या Vercel/Render पर डिप्लॉय करें।
+
+      <!-- Backend URL Connector -->
+      <div class="p-3.5 rounded-xl bg-black/30 border border-white/20 text-xs space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <strong>बैकएंड सर्वर कनेक्शन (Login, Admin Dashboard, Database & AI RAG के लिए):</strong>
+          <span id="backend-status-text" class="text-amber-200 font-semibold">कनेक्शन जांच हो रही है...</span>
+        </div>
+        <div class="flex flex-wrap gap-2 items-center">
+          <input id="api-base-input" type="url" placeholder="https://your-backend.onrender.com या http://localhost:3000" class="flex-1 min-w-[230px] p-2 rounded-lg text-black text-xs bg-white" />
+          <button id="api-connect-btn" type="button" class="px-3 py-2 rounded-lg bg-amber-400 text-green-950 font-bold">कनेक्ट करें</button>
+          <button id="api-local-btn" type="button" class="px-3 py-2 rounded-lg bg-white/20 text-white font-semibold">Localhost (3000) जोड़ें</button>
+          <a href="https://github.com/coderharshhere/mp-smart-gram#quick-start-local-development" target="_blank" class="px-3 py-2 rounded-lg bg-white/15 underline">Backend होस्टिंग गाइड (Docker/Render) ↗</a>
+        </div>
       </div>
     </section>
 
-    <!-- 1. Village Selector -->
-    <section id="village-select" class="card p-5 sm:p-6 shadow-sm">
+    <!-- 1. Village Selection & Village Transparency Dashboard -->
+    <section id="village-select" class="card p-5 sm:p-6">
       <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
         <div>
-          <h2 class="text-xl font-bold text-green-900 dark:text-green-300">1. अपना गाँव और ग्राम पंचायत चुनें</h2>
-          <p class="text-xs opacity-75">मध्य प्रदेश के 55 जिलों और 57,502 राजस्व ग्रामों का आधिकारिक LGD पदानुक्रम</p>
+          <h2 class="text-xl font-bold text-green-900 dark:text-green-300">1. अपना गाँव चुनें और विकास डैशबोर्ड देखें</h2>
+          <p class="text-xs opacity-75">मध्य प्रदेश के सभी 55 जिलों, 313 ब्लॉकों, 23,011 ग्राम पंचायतों व 57,502 गाँवों का LGD पदानुक्रम</p>
         </div>
-        <button id="gps-btn" type="button" class="px-3.5 py-2 rounded-xl border border-green-700 text-green-800 dark:text-green-300 text-xs font-bold">
-          मेरा जिला (GPS) पहचानें
-        </button>
+        <button id="gps-btn" type="button" class="px-3.5 py-2 rounded-xl border border-green-700 text-green-800 dark:text-green-300 text-xs font-bold">मेरा जिला (GPS) पहचानें</button>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
@@ -96,24 +112,153 @@
           <select id="sel-gp" class="w-full p-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)]" disabled></select>
         </div>
         <div>
-          <label class="block text-xs font-semibold mb-1">4. राजस्व ग्राम (या नीचे खोजें)</label>
+          <label class="block text-xs font-semibold mb-1">4. राजस्व ग्राम</label>
           <select id="sel-village" class="w-full p-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)]" disabled></select>
         </div>
       </div>
 
       <div class="mt-3 flex flex-wrap gap-3 items-center">
-        <input id="village-filter" type="text" placeholder="चयनित जिले में गाँव का नाम या पिनकोड टाइप करें..." class="flex-1 min-w-[240px] p-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-sm" />
-        <button id="save-village-btn" type="button" class="btn-primary text-xs">गाँव सहेजें व लाइव डेटा लोड करें</button>
+        <input id="village-filter" type="text" placeholder="गाँव का नाम या पिनकोड टाइप करें..." class="flex-1 min-w-[230px] p-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-sm" />
+        <button id="save-village-btn" type="button" class="btn-primary text-xs">गाँव डैशबोर्ड लोड करें</button>
       </div>
 
-      <div id="village-summary" class="mt-4 hidden p-4 muted-box text-xs sm:text-sm space-y-1"></div>
+      <div id="village-summary" class="mt-4 hidden p-4 muted-box text-xs sm:text-sm space-y-2"></div>
     </section>
 
-    <!-- 2. Live Weather + Planetary Computer STAC -->
+    <!-- 2. Login / Register (Full Location Onboarding) + Profile -->
+    <section id="auth-section" class="card p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h2 class="text-xl font-bold text-green-900 dark:text-green-300">2. उपयोगकर्ता लॉगिन, पंजीयन एवं गाँव प्रोफ़ाइल (Auth System)</h2>
+          <p class="text-xs opacity-75">रजिस्ट्रेशन व लॉगिन पर आपका जिला, ब्लॉक, ग्राम पंचायत और गाँव सहेजकर पूरे ऐप में पर्सनलाइज़्ड डेटा दिखाया जाता है।</p>
+        </div>
+        <div class="flex gap-2 text-xs">
+          <button id="tab-login" type="button" class="px-3 py-1.5 rounded-lg bg-green-800 text-white font-bold">लॉगिन (Sign In)</button>
+          <button id="tab-register" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] font-bold">नया पंजीयन (Register)</button>
+        </div>
+      </div>
+
+      <div id="auth-msg" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+
+      <div id="auth-logged-in" class="hidden p-4 muted-box space-y-3 text-sm">
+        <div id="auth-user-details"></div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button id="save-current-village-profile" type="button" class="btn-primary text-xs">ऊपर चुना गया गाँव प्रोफ़ाइल में सहेजें</button>
+          <button id="btn-logout" type="button" class="px-3.5 py-2 rounded-xl border border-red-400 text-red-700 font-bold">लॉग आउट</button>
+        </div>
+      </div>
+
+      <form id="form-login" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+        <input id="login-id" required placeholder="ईमेल या मोबाइल नंबर" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)]" />
+        <input id="login-pass" required type="password" placeholder="पासवर्ड" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)]" />
+        <button type="submit" class="btn-primary justify-center text-sm">लॉगिन करें</button>
+      </form>
+
+      <form id="form-register" class="hidden space-y-3 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input id="reg-name" required placeholder="पूरा नाम *" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)]" />
+          <input id="reg-phone" placeholder="10 अंकों का मोबाइल नंबर" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)]" />
+          <input id="reg-email" type="email" placeholder="ईमेल (वैकल्पिक)" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)]" />
+          <input id="reg-pass" required type="password" minlength="8" placeholder="पासवर्ड (8+ अक्षर) *" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)]" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs p-3 muted-box">
+          <div><label class="font-bold block mb-1">जिला *</label><select id="reg-dist" class="w-full p-2 rounded-lg border border-[var(--border)] bg-[var(--surface)]"></select></div>
+          <div><label class="font-bold block mb-1">ब्लॉक</label><select id="reg-block" class="w-full p-2 rounded-lg border border-[var(--border)] bg-[var(--surface)]" disabled></select></div>
+          <div><label class="font-bold block mb-1">ग्राम पंचायत</label><select id="reg-gp" class="w-full p-2 rounded-lg border border-[var(--border)] bg-[var(--surface)]" disabled></select></div>
+          <div><label class="font-bold block mb-1">गाँव *</label><select id="reg-vill" class="w-full p-2 rounded-lg border border-[var(--border)] bg-[var(--surface)]" disabled></select></div>
+        </div>
+        <button type="submit" class="btn-primary text-sm">गाँव के साथ खाता बनाएं</button>
+      </form>
+    </section>
+
+    <!-- 3. Super Admin Dashboard -->
+    <section id="admin-section" class="card p-5 sm:p-6 space-y-4 border-2 border-amber-500/70">
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-green-900 dark:text-green-300">3. Super Admin Dashboard (Harsh Computer)</h2>
+          <p class="text-xs opacity-75">Sync All Madhya Pradesh, डेटा कवरेज, सिंक इतिहास, API एक्सेस वर्कफ़्लो, Bulk ZIP/CSV इम्पोर्ट, Harsh Helper सेटिंग्स और मॉडरेशन।</p>
+        </div>
+        <button id="admin-refresh-btn" type="button" class="px-3.5 py-2 rounded-xl border border-[var(--border)] text-xs font-bold">डैशबोर्ड रिफ्रेश करें</button>
+      </div>
+
+      <div id="admin-gate" class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 text-xs sm:text-sm">
+        Admin Dashboard खोलने के लिए: (1) ऊपर अपना बैकएंड सर्वर कनेक्ट करें (जैसे <code>http://localhost:3000</code> या Render URL) और (2) Section 2 में <code>super_admin</code> खाते से लॉगिन करें।
+      </div>
+
+      <div id="admin-panel" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 p-4 muted-box">
+          <div id="admin-kpis" class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs flex-1"></div>
+          <div class="flex flex-wrap gap-2">
+            <input id="admin-datagov-key" type="password" placeholder="DATA_GOV_API_KEY (वैकल्पिक)" class="p-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs w-48" />
+            <button id="sync-all-mp-btn" type="button" class="btn-primary text-xs">Sync All Madhya Pradesh</button>
+          </div>
+        </div>
+        <div id="sync-all-status" class="text-xs font-bold"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-xl border border-[var(--border)] space-y-2">
+            <h3 class="font-bold text-sm">Statewide Bulk ZIP / CSV Importer</h3>
+            <input id="bulk-file-input" type="file" accept=".csv,.zip" class="w-full p-2 rounded-lg border border-[var(--border)]" />
+            <button id="bulk-upload-btn" type="button" class="btn-primary text-xs">Bulk ZIP/CSV अपलोड करें</button>
+            <div id="bulk-upload-msg" class="font-semibold"></div>
+          </div>
+
+          <div class="p-4 rounded-xl border border-[var(--border)] space-y-2">
+            <h3 class="font-bold text-sm">Harsh Helper लाइव कॉन्फ़िगरेशन</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="cfg-brand" placeholder="Harsh Computer" class="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg)]" />
+              <input id="cfg-person" placeholder="Harsh Tiwari" class="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg)]" />
+              <input id="cfg-phone" placeholder="8435273042" class="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg)]" />
+              <input id="cfg-wa" placeholder="918435273042" class="p-2 rounded-lg border border-[var(--border)] bg-[var(--bg)]" />
+            </div>
+            <button id="cfg-save-btn" type="button" class="btn-primary text-xs">सेटिंग्स सहेजें</button>
+            <span id="cfg-msg" class="ml-2 font-bold"></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-xl border border-[var(--border)]">
+            <h3 class="font-bold text-sm mb-2">आधिकारिक सरकारी डेटा स्रोत व सिंक स्थिति</h3>
+            <div id="admin-sources-list" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
+          </div>
+          <div class="p-4 rounded-xl border border-[var(--border)]">
+            <h3 class="font-bold text-sm mb-2">Harsh Helper अनुरोध एवं मॉडरेशन कतार</h3>
+            <div id="admin-requests-list" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. AI Gram Mitra + Crop Disease AI -->
+    <section id="ai-section" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card p-5 space-y-3">
+        <h2 class="text-lg font-bold text-green-900 dark:text-green-300">4. AI Voice Assistant – Gram Mitra</h2>
+        <div id="gm-chat" class="p-3 muted-box min-h-[140px] max-h-60 overflow-y-auto text-xs space-y-2">
+          <div><strong>Gram Mitra AI:</strong> नमस्ते! गाँव का बजट, सड़क, मंडी भाव या किसान सम्मान निधि के बारे में बोलकर या लिखकर पूछें।</div>
+        </div>
+        <form id="gm-form" class="flex gap-2">
+          <button id="gm-voice-btn" type="button" class="px-3 py-2 rounded-xl border border-[var(--border)] text-xs font-bold">माइक</button>
+          <input id="gm-input" required placeholder="प्रश्न लिखें (जैसे: आज गेहूं का मंडी भाव क्या है?)..." class="flex-1 p-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-xs" />
+          <button type="submit" class="btn-primary text-xs">पूछें</button>
+        </form>
+      </div>
+
+      <div class="card p-5 space-y-3">
+        <h2 class="text-lg font-bold text-green-900 dark:text-green-300">5. AI किसान सहायक (फसल रोग पहचान)</h2>
+        <form id="crop-form" class="space-y-2 text-xs">
+          <input id="crop-name" placeholder="फसल का नाम (गेहूं, धान, सोयाबीन...)" class="w-full p-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)]" />
+          <textarea id="crop-symptoms" rows="2" required placeholder="लक्षण लिखें (जैसे: पत्तियाँ पीली पड़ रही हैं या धब्बे हैं)..." class="w-full p-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)]"></textarea>
+          <button type="submit" class="btn-primary text-xs">AI से जांच करें</button>
+        </form>
+        <div id="crop-result" class="text-xs"></div>
+      </div>
+    </section>
+
+    <!-- 5. Live Weather + Planetary Computer STAC -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <section id="weather-section" class="card p-5 space-y-3">
         <div class="flex justify-between items-center">
-          <h2 class="text-lg font-bold text-green-900 dark:text-green-300">2. लाइव कृषि मौसम (Open-Meteo)</h2>
+          <h2 class="text-lg font-bold text-green-900 dark:text-green-300">6. लाइव कृषि मौसम (Open-Meteo)</h2>
           <span id="weather-loc" class="text-xs opacity-75">भोपाल, म.प्र.</span>
         </div>
         <div id="weather-box" class="text-sm">मौसम लोड हो रहा है...</div>
@@ -121,25 +266,25 @@
 
       <section id="satellite-section" class="card p-5 space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
-          <h2 class="text-lg font-bold text-green-900 dark:text-green-300">3. उपग्रह निगरानी (Planetary Computer STAC)</h2>
+          <h2 class="text-lg font-bold text-green-900 dark:text-green-300">7. उपग्रह निगरानी (Planetary Computer STAC)</h2>
           <button id="sat-fetch-btn" type="button" class="btn-primary text-xs">Sentinel-2 / Landsat खोजें</button>
         </div>
         <div id="sat-box" class="text-xs sm:text-sm opacity-90">
-          चयनित गाँव के ऊपर <code>sentinel-2-l2a</code> व <code>landsat-c2-l2</code> से वास्तविक बादल-मुक्त उपग्रह दृश्य देखने के लिए ऊपर बटन दबाएं।
+          चयनित गाँव के ऊपर <code>sentinel-2-l2a</code> व <code>landsat-c2-l2</code> उपग्रह दृश्य एवं NDVI लेयर देखने के लिए क्लिक करें।
         </div>
       </section>
     </div>
 
-    <!-- 3. Interactive Village Map -->
+    <!-- 6. Interactive Village Map -->
     <section class="card p-5 space-y-3">
       <div class="flex flex-wrap justify-between items-center gap-2">
-        <h2 class="text-lg font-bold text-green-900 dark:text-green-300">4. गाँव का लाइव नक्शा (OpenStreetMap + NDVI Overlay)</h2>
+        <h2 class="text-lg font-bold text-green-900 dark:text-green-300">8. गाँव का लाइव नक्शा (OpenStreetMap + NDVI Overlay)</h2>
         <button id="osm-btn" type="button" class="px-3 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold">नजदीकी स्कूल / अस्पताल / बैंक दिखाएं</button>
       </div>
       <div id="map" class="w-full h-80 rounded-xl border border-[var(--border)] z-10"></div>
     </section>
 
-    <!-- 4. Harsh Helper -->
+    <!-- 7. Harsh Helper -->
     <section id="harsh-helper-section" class="card p-6 border-2 border-amber-500/80 bg-amber-50/60 dark:bg-amber-950/20">
       <div class="flex flex-col md:flex-row justify-between gap-4">
         <div>
@@ -154,17 +299,24 @@
         </div>
       </div>
       <div id="hh-fees" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
+      <form id="hh-req-form" class="mt-4 grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+        <input id="hh-r-name" required placeholder="आपका नाम *" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)]" />
+        <input id="hh-r-phone" required placeholder="10 अंकों का मोबाइल *" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)]" />
+        <input id="hh-r-desc" required placeholder="सहायता विवरण *" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)]" />
+        <button type="submit" class="btn-primary justify-center text-xs">कॉलबैक अनुरोध भेजें</button>
+      </form>
+      <div id="hh-req-msg" class="text-xs font-bold mt-2"></div>
     </section>
 
-    <!-- 5. Kisan Seva Kendra & Schemes -->
+    <!-- 8. Kisan Seva Kendra & Schemes -->
     <section id="kisan-seva-section" class="card p-5 space-y-4">
-      <h2 class="text-xl font-bold text-green-900 dark:text-green-300">5. किसान सेवा केंद्र (सीधे आधिकारिक पोर्टल लिंक व चरण)</h2>
+      <h2 class="text-xl font-bold text-green-900 dark:text-green-300">9. किसान सेवा केंद्र (सीधे आधिकारिक पोर्टल लिंक)</h2>
       <div id="kisan-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
     </section>
 
     <section id="schemes-section" class="card p-5 space-y-4">
       <div class="flex flex-wrap justify-between items-center gap-2">
-        <h2 class="text-xl font-bold text-green-900 dark:text-green-300">6. सरकारी योजना खोजक (केंद्र एवं म.प्र.)</h2>
+        <h2 class="text-xl font-bold text-green-900 dark:text-green-300">10. सरकारी योजना खोजक (केंद्र एवं म.प्र.)</h2>
         <select id="scheme-cat" class="p-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-xs font-semibold">
           <option value="">सभी योजनाएँ</option>
           <option value="income_support">आय सहायता (PM-KISAN / CM किसान)</option>
@@ -179,19 +331,38 @@
       <div id="schemes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
     </section>
 
-    <!-- 6. Mandi & Farmer Digital Diary -->
+    <!-- 9. Community (Complaints, Notices, Marketplace) + Mandi & Diary -->
+    <section id="community-section" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div class="card p-5 space-y-3 text-xs">
+        <h2 class="text-base font-bold">11. ग्राम शिकायत दर्ज करें</h2>
+        <form id="cmp-form" class="space-y-2">
+          <input id="cmp-title" required placeholder="समस्या शीर्षक (सड़क/पानी/बिजली)" class="w-full p-2 rounded-lg border border-[var(--border)] bg-[var(--bg)]" />
+          <textarea id="cmp-desc" required rows="2" placeholder="समस्या का विवरण..." class="w-full p-2 rounded-lg border border-[var(--border)] bg-[var(--bg)]"></textarea>
+          <button type="submit" class="btn-primary text-xs w-full justify-center">शिकायत भेजें</button>
+        </form>
+        <div id="cmp-msg" class="font-bold"></div>
+      </div>
+
+      <div class="card p-5 space-y-2 text-xs">
+        <h2 class="text-base font-bold">12. ग्राम सूचना पट्ट (Notices)</h2>
+        <div id="notices-box" class="space-y-2 max-h-48 overflow-y-auto">बैकएंड कनेक्ट होने पर नवीनतम ग्राम सूचनाएँ दिखेंगी।</div>
+      </div>
+
+      <div class="card p-5 space-y-2 text-xs">
+        <h2 class="text-base font-bold">13. ग्रामीण बाजार (Marketplace)</h2>
+        <div id="mkt-box" class="space-y-2 max-h-48 overflow-y-auto">बैकएंड कनेक्ट होने पर स्थानीय उपज व ट्रैक्टर किराया सूचियाँ दिखेंगी।</div>
+      </div>
+    </section>
+
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <section id="mandi-section" class="card p-5 space-y-3">
-        <h2 class="text-lg font-bold text-green-900 dark:text-green-300">7. मंडी भाव तुलना (संदर्भ डेटा)</h2>
-        <p class="text-[11px] p-2 rounded bg-amber-50 dark:bg-amber-950/30 border border-amber-300">
-          नोट: लाइव AGMARKNET दैनिक भाव के लिए सर्वर मोड (<code>DATA_GOV_API_KEY</code>) उपयोग करें; यहाँ संदर्भ डेटा दिखाया गया है।
-        </p>
-        <div id="mandi-list" class="space-y-2 text-xs max-h-80 overflow-y-auto"></div>
+        <h2 class="text-lg font-bold text-green-900 dark:text-green-300">14. मंडी भाव तुलना</h2>
+        <div id="mandi-list" class="space-y-2 text-xs max-h-72 overflow-y-auto"></div>
       </section>
 
       <section id="diary-section" class="card p-5 space-y-3">
         <div class="flex justify-between items-center">
-          <h2 class="text-lg font-bold text-green-900 dark:text-green-300">8. किसान डिजिटल डायरी (P&L)</h2>
+          <h2 class="text-lg font-bold text-green-900 dark:text-green-300">15. किसान डिजिटल डायरी (P&L)</h2>
           <button id="diary-export" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-semibold">CSV डाउनलोड</button>
         </div>
         <form id="diary-form" class="grid grid-cols-2 gap-2 text-xs">
@@ -211,19 +382,25 @@
     <a href="https://github.com/coderharshhere/mp-smart-gram" class="underline font-semibold">GitHub Repository</a>
   </footer>
 
-  <!-- Floating Need Help Button -->
   <a href="#harsh-helper-section" class="fixed bottom-4 right-4 z-50 px-4 py-3 rounded-full bg-green-800 text-white font-bold text-sm shadow-xl border-2 border-amber-300">
     मदद चाहिए? (8435273042)
   </a>
 
   <script>
     const DATA_BASE = "./pages-data";
+    let API_BASE = localStorage.getItem("mp_sg_api_base") || "";
+    let AUTH_TOKEN = localStorage.getItem("mp_sg_auth_token") || "";
     let districts = [];
     let currentDistrictData = null;
+    let regDistrictData = null;
     let catalog = null;
+    let currentUser = null;
     let selectedLat = 23.2599;
     let selectedLon = 77.4126;
     let selectedLabel = "भोपाल, मध्य प्रदेश";
+    let selectedDistrictName = "Bhopal";
+    let selectedVillageName = "";
+    let selectedVillageCode = null;
     let map = null;
     let osmLayer = null;
     let satLayer = null;
@@ -232,13 +409,158 @@
       document.documentElement.classList.toggle("dark");
     });
 
+    async function apiFetch(path, opts = {}) {
+      if (!API_BASE) throw new Error("Backend server not connected");
+      const headers = { ...(opts.headers || {}) };
+      if (AUTH_TOKEN) headers["Authorization"] = `Bearer ${AUTH_TOKEN}`;
+      return fetch(`${API_BASE.replace(/\/$/, "")}${path}`, {
+        ...opts,
+        headers,
+        credentials: "include",
+      });
+    }
+
+    async function probeBackend(urlToTry) {
+      const clean = (urlToTry || "").trim().replace(/\/$/, "");
+      if (!clean) return false;
+      try {
+        const res = await fetch(`${clean}/api/health`, { signal: AbortSignal.timeout(2500) });
+        const d = await res.json();
+        if (d.ok) {
+          API_BASE = clean;
+          localStorage.setItem("mp_sg_api_base", clean);
+          document.getElementById("api-base-input").value = clean;
+          document.getElementById("backend-badge").textContent = "Backend Live";
+          document.getElementById("backend-badge").className = "px-2 py-0.5 rounded font-semibold bg-emerald-400 text-green-950";
+          document.getElementById("backend-status-text").textContent = `कनेक्टेड: ${clean} (${d.counts?.villages || 57502} गाँव)`;
+          await syncBackendSession();
+          await loadBackendFeeds();
+          return true;
+        }
+      } catch {}
+      document.getElementById("backend-status-text").textContent = "बैकएंड ऑफलाइन/कनेक्ट नहीं है (Static GitHub Pages मोड सक्रिय)";
+      return false;
+    }
+
+    async function syncBackendSession() {
+      if (!API_BASE) return;
+      try {
+        const res = await apiFetch("/api/auth/me");
+        const d = await res.json();
+        currentUser = d.user || null;
+        renderAuthState(d);
+        if (currentUser && ["super_admin", "district_moderator", "village_moderator", "support_agent"].includes(currentUser.role)) {
+          loadAdminDashboard();
+        }
+      } catch {}
+    }
+
+    function renderAuthState(profileData) {
+      const badge = document.getElementById("user-badge");
+      const loggedBox = document.getElementById("auth-logged-in");
+      const details = document.getElementById("auth-user-details");
+      const fLogin = document.getElementById("form-login");
+      const fReg = document.getElementById("form-register");
+
+      if (currentUser) {
+        badge.textContent = `${currentUser.fullName} (${currentUser.role})`;
+        loggedBox.classList.remove("hidden");
+        fLogin.classList.add("hidden");
+        fReg.classList.add("hidden");
+        const pv = profileData?.preferredVillage;
+        details.innerHTML = `
+          <div><strong>नाम:</strong> ${currentUser.fullName} • <strong>भूमिका:</strong> ${currentUser.role}</div>
+          <div><strong>गाँव/जिला:</strong> ${pv ? `${pv.name_hi || pv.name_en} (${pv.district_name_en})` : "चयनित नहीं — ऊपर गाँव चुनकर सहेजें"}</div>
+        `;
+        if (pv && pv.district_lgd_code) {
+          document.getElementById("sel-district").value = String(pv.district_lgd_code);
+          loadDistrict(pv.district_lgd_code, pv.lgd_code);
+        }
+      } else {
+        badge.textContent = "अतिथि (Guest)";
+        loggedBox.classList.add("hidden");
+        fLogin.classList.remove("hidden");
+      }
+    }
+
+    async function loadAdminDashboard() {
+      const gate = document.getElementById("admin-gate");
+      const panel = document.getElementById("admin-panel");
+      if (!API_BASE || !currentUser) {
+        gate.classList.remove("hidden");
+        panel.classList.add("hidden");
+        return;
+      }
+      try {
+        const res = await apiFetch("/api/admin/overview");
+        if (!res.ok) {
+          gate.textContent = "Admin Dashboard देखने के लिए super_admin / moderator खाते से लॉगिन आवश्यक है।";
+          gate.classList.remove("hidden");
+          panel.classList.add("hidden");
+          return;
+        }
+        const ov = await res.json();
+        const stRes = await apiFetch("/api/admin/sync-all");
+        const st = stRes.ok ? await stRes.json() : {};
+        gate.classList.add("hidden");
+        panel.classList.remove("hidden");
+
+        const c = ov.counts || {};
+        const cov = st.coverage || {};
+        document.getElementById("admin-kpis").innerHTML = `
+          <div class="p-2.5 bg-[var(--surface)] rounded-lg">जिले: <strong class="block text-sm">${c.districts}</strong></div>
+          <div class="p-2.5 bg-[var(--surface)] rounded-lg">ग्राम पंचायत: <strong class="block text-sm">${c.gram_panchayats}</strong></div>
+          <div class="p-2.5 bg-[var(--surface)] rounded-lg">गाँव: <strong class="block text-sm">${c.villages}</strong></div>
+          <div class="p-2.5 bg-[var(--surface)] rounded-lg">उपग्रह कैश: <strong class="block text-sm">${cov.cached_satellite_scenes ?? 0}</strong></div>
+          <div class="p-2.5 bg-[var(--surface)] rounded-lg">लंबित कार्य: <strong class="block text-sm">${(c.pending_helper_requests || 0) + (c.pending_complaints || 0)}</strong></div>
+        `;
+        document.getElementById("admin-sources-list").innerHTML = (ov.dataSources || []).map((s) => `
+          <div class="p-2 muted-box flex justify-between gap-2">
+            <span><strong>${s.name}</strong></span>
+            <span class="px-1.5 py-0.5 rounded bg-white text-black font-bold">${s.status}</span>
+          </div>
+        `).join("");
+        document.getElementById("admin-requests-list").innerHTML = (ov.helperRequests || []).slice(0, 12).map((r) => `
+          <div class="p-2 muted-box">
+            <strong>${r.tracking_code}</strong> — ${r.requester_name} (${r.requester_phone}) • ${r.service_type} [${r.status}]
+          </div>
+        `).join("");
+      } catch {}
+    }
+
+    async function loadBackendFeeds() {
+      if (!API_BASE) return;
+      try {
+        const [nRes, mRes, mdRes] = await Promise.all([
+          apiFetch("/api/notices"),
+          apiFetch("/api/marketplace"),
+          apiFetch("/api/mandi"),
+        ]);
+        const nData = await nRes.json();
+        const mData = await mRes.json();
+        const mdData = await mdRes.json();
+        if (nData.items?.length) {
+          document.getElementById("notices-box").innerHTML = nData.items.slice(0, 6).map((n) => `<div class="p-2 muted-box"><strong>${n.title_hi}</strong><div class="opacity-75">${n.publisher_name}</div></div>`).join("");
+        }
+        if (mData.items?.length) {
+          document.getElementById("mkt-box").innerHTML = mData.items.slice(0, 6).map((m) => `<div class="p-2 muted-box"><strong>${m.title}</strong> • ${m.price_text} (${m.district_name})</div>`).join("");
+        }
+        if (mdData.records?.length) {
+          document.getElementById("mandi-list").innerHTML = mdData.records.slice(0, 25).map((m) => `
+            <div class="p-2.5 muted-box flex justify-between items-center">
+              <div><strong>${m.commodity_hi}</strong> — ${m.mandi_name} (${m.district_name})</div>
+              <div class="font-extrabold text-green-800 dark:text-green-300">₹${m.modal_price}/क्विं. ${m.is_live_api ? '<span class="text-[10px] bg-green-200 px-1 rounded">LIVE</span>' : ''}</div>
+            </div>
+          `).join("");
+        }
+      } catch {}
+    }
+
     function initMap(lat, lon) {
       if (!window.L) return;
       if (!map) {
         map = L.map("map").setView([lat, lon], 12);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "© OpenStreetMap contributors", maxZoom: 18
-        }).addTo(map);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap", maxZoom: 18 }).addTo(map);
         osmLayer = L.layerGroup().addTo(map);
       } else {
         map.setView([lat, lon], 12);
@@ -252,16 +574,8 @@
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Asia%2FKolkata&forecast_days=5`;
         const d = await (await fetch(url)).json();
         const c = d.current;
-        const days = d.daily.time.map((dt, i) => `<div class="p-2 muted-box text-center"><div class="font-bold">${dt.slice(5)}</div><div>${d.daily.temperature_2m_max[i]}° / ${d.daily.temperature_2m_min[i]}°</div><div>वर्षा: ${d.daily.precipitation_sum[i]}mm</div></div>`).join("");
-        box.innerHTML = `
-          <div class="grid grid-cols-3 gap-2 mb-3 text-center">
-            <div class="p-2.5 muted-box"><div class="text-xs opacity-75">तापमान</div><div class="text-xl font-extrabold">${c.temperature_2m}°C</div></div>
-            <div class="p-2.5 muted-box"><div class="text-xs opacity-75">नमी</div><div class="text-xl font-extrabold">${c.relative_humidity_2m}%</div></div>
-            <div class="p-2.5 muted-box"><div class="text-xs opacity-75">हवा</div><div class="text-xl font-extrabold">${c.wind_speed_10m} km/h</div></div>
-          </div>
-          <div class="grid grid-cols-5 gap-1.5 text-[11px]">${days}</div>
-          <p class="text-[11px] opacity-75 mt-2">प्रदाता: Open-Meteo लाइव API</p>
-        `;
+        const days = d.daily.time.map((dt, i) => `<div class="p-2 muted-box text-center"><div class="font-bold">${dt.slice(5)}</div><div>${d.daily.temperature_2m_max[i]}°/${d.daily.temperature_2m_min[i]}°</div><div>${d.daily.precipitation_sum[i]}mm</div></div>`).join("");
+        box.innerHTML = `<div class="grid grid-cols-3 gap-2 mb-3 text-center"><div class="p-2.5 muted-box"><div class="text-xs opacity-75">तापमान</div><div class="text-xl font-extrabold">${c.temperature_2m}°C</div></div><div class="p-2.5 muted-box"><div class="text-xs opacity-75">नमी</div><div class="text-xl font-extrabold">${c.relative_humidity_2m}%</div></div><div class="p-2.5 muted-box"><div class="text-xs opacity-75">हवा</div><div class="text-xl font-extrabold">${c.wind_speed_10m} km/h</div></div></div><div class="grid grid-cols-5 gap-1.5 text-[11px]">${days}</div>`;
       } catch {
         box.textContent = "मौसम लोड करने में त्रुटि हुई।";
       }
@@ -270,28 +584,34 @@
     async function fetchPlanetaryComputer(lat, lon) {
       const box = document.getElementById("sat-box");
       box.textContent = "Microsoft Planetary Computer STAC से लाइव उपग्रह दृश्य खोजे जा रहे हैं...";
+      if (API_BASE && selectedVillageCode) {
+        try {
+          const r = await apiFetch(`/api/satellite?villageLgd=${selectedVillageCode}&lat=${lat}&lon=${lon}&analyze=true`);
+          const d = await r.json();
+          if (d.analysis?.ok && d.analysis.latest) {
+            const lt = d.analysis.latest;
+            if (map && lt.assets?.ndvi_tile_url) {
+              if (satLayer) map.removeLayer(satLayer);
+              satLayer = L.tileLayer(lt.assets.ndvi_tile_url, { opacity: 0.65, maxZoom: 18 }).addTo(map);
+            }
+            box.innerHTML = `<div class="space-y-1.5"><div><strong>${lt.collection}</strong> • ${lt.observation_date} • बादल: ${Number(lt.cloud_cover_pct).toFixed(2)}%</div><div><strong>NDVI:</strong> ${lt.ndvi_mean} | <strong>NDMI:</strong> ${lt.ndmi_mean} | <strong>EVI:</strong> ${lt.evi_mean} | <strong>NDWI:</strong> ${lt.ndwi_mean}</div><div class="p-2 rounded bg-amber-50 text-black text-xs">${lt.stress_alert_hi}</div>${lt.signed_preview_url ? `<img src="${lt.signed_preview_url}" class="w-full h-40 object-cover rounded-xl border" />` : ""}</div>`;
+            return;
+          }
+        } catch {}
+      }
+
       const bbox = [lon - 0.01, lat - 0.01, lon + 0.01, lat + 0.01];
       const end = new Date().toISOString().slice(0, 10) + "T23:59:59Z";
       const start = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10) + "T00:00:00Z";
       for (const col of ["sentinel-2-l2a", "landsat-c2-l2"]) {
         try {
           const r = await fetch("https://planetarycomputer.microsoft.com/api/stac/v1/search", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              collections: [col],
-              bbox,
-              datetime: `${start}/${end}`,
-              query: { "eo:cloud_cover": { lt: 40 } },
-              sortby: [{ field: "properties.datetime", direction: "desc" }],
-              limit: 3
-            })
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ collections: [col], bbox, datetime: `${start}/${end}`, query: { "eo:cloud_cover": { lt: 40 } }, sortby: [{ field: "properties.datetime", direction: "desc" }], limit: 2 })
           });
           const data = await r.json();
-          if (data.features && data.features.length > 0) {
+          if (data.features?.length) {
             const item = data.features[0];
-            const obs = (item.properties.datetime || "").slice(0, 16).replace("T", " ");
-            const cloud = Number(item.properties["eo:cloud_cover"] || 0).toFixed(2);
             const bboxStr = bbox.map((n) => n.toFixed(5)).join(",");
             const previewUrl = col === "sentinel-2-l2a"
               ? `https://planetarycomputer.microsoft.com/api/data/v1/item/crop/${bboxStr}.png?collection=sentinel-2-l2a&item=${item.id}&assets=visual&asset_bidx=visual%7C1%2C2%2C3&nodata=0`
@@ -303,22 +623,15 @@
               if (satLayer) map.removeLayer(satLayer);
               satLayer = L.tileLayer(ndviTile, { opacity: 0.65, maxZoom: 18 }).addTo(map);
             }
-            box.innerHTML = `
-              <div class="space-y-2">
-                <div><strong>स्रोत:</strong> ${col} • <strong>तिथि:</strong> ${obs} UTC • <strong>बादल:</strong> ${cloud}%</div>
-                <div class="text-[11px] opacity-75">Scene ID: ${item.id}</div>
-                <img src="${previewUrl}" alt="Satellite AOI" class="w-full h-44 object-cover rounded-xl border border-[var(--border)]" />
-                <div class="text-[11px] text-green-800 dark:text-green-300 font-semibold">नीचे नक्शे पर NDVI फसल हरियाली लेयर जोड़ दी गई है। पूर्ण Rasterio पिक्सेल-वार NDMI/EVI/NDWI गणना हेतु FastAPI बैकएंड चलाएं।</div>
-              </div>
-            `;
+            box.innerHTML = `<div class="space-y-2"><div><strong>स्रोत:</strong> ${col} • <strong>तिथि:</strong> ${(item.properties.datetime || "").slice(0, 16).replace("T", " ")} UTC • <strong>बादल:</strong> ${Number(item.properties["eo:cloud_cover"] || 0).toFixed(2)}%</div><img src="${previewUrl}" alt="Satellite AOI" class="w-full h-40 object-cover rounded-xl border" /></div>`;
             return;
           }
         } catch {}
       }
-      box.textContent = "पिछले 90 दिनों में इस स्थान पर बादल-मुक्त दृश्य उपलब्ध नहीं मिला।";
+      box.textContent = "बादल-मुक्त दृश्य उपलब्ध नहीं मिला।";
     }
 
-    async function loadDistrict(dCode) {
+    async function loadDistrict(dCode, autoSelectVillageCode = null) {
       const selB = document.getElementById("sel-block");
       const selG = document.getElementById("sel-gp");
       const selV = document.getElementById("sel-village");
@@ -326,16 +639,19 @@
       if (!dCode) return;
       currentDistrictData = await (await fetch(`${DATA_BASE}/d_${dCode}.json`)).json();
       const dist = currentDistrictData.district;
+      selectedDistrictName = dist.name_en;
       selectedLat = dist.latitude || 23.2599;
       selectedLon = dist.longitude || 77.4126;
       selectedLabel = `${dist.name_hi || dist.name_en} (${dist.name_en})`;
       initMap(selectedLat, selectedLon);
       loadWeather(selectedLat, selectedLon, selectedLabel);
-
-      selB.innerHTML = `<option value="">-- ब्लॉक (${currentDistrictData.blocks.length}) --</option>` +
-        currentDistrictData.blocks.map((b) => `<option value="${b.lgd_code}">${b.name_hi || b.name_en}</option>`).join("");
+      selB.innerHTML = `<option value="">-- ब्लॉक (${currentDistrictData.blocks.length}) --</option>` + currentDistrictData.blocks.map((b) => `<option value="${b.lgd_code}">${b.name_hi || b.name_en}</option>`).join("");
       selB.disabled = false;
       populateGpsAndVillages();
+      if (autoSelectVillageCode) {
+        selV.value = String(autoSelectVillageCode);
+        selectVillageByCode(autoSelectVillageCode);
+      }
     }
 
     function populateGpsAndVillages() {
@@ -343,30 +659,27 @@
       const bCode = Number(document.getElementById("sel-block").value || 0);
       const gCode = Number(document.getElementById("sel-gp").value || 0);
       const q = (document.getElementById("village-filter").value || "").trim().toLowerCase();
-
       const selG = document.getElementById("sel-gp");
       const gps = bCode ? currentDistrictData.gps.filter((g) => g.block_lgd_code === bCode) : currentDistrictData.gps;
       if (!gCode) {
-        selG.innerHTML = `<option value="">-- ग्राम पंचायत (${gps.length}) --</option>` +
-          gps.slice(0, 400).map((g) => `<option value="${g.lgd_code}">${g.name_hi || g.name_en}</option>`).join("");
+        selG.innerHTML = `<option value="">-- ग्राम पंचायत (${gps.length}) --</option>` + gps.slice(0, 400).map((g) => `<option value="${g.lgd_code}">${g.name_hi || g.name_en}</option>`).join("");
         selG.disabled = false;
       }
-
       let vills = currentDistrictData.villages;
       if (gCode) vills = vills.filter((v) => v[4] === gCode);
       else if (bCode) vills = vills.filter((v) => v[3] === bCode);
       if (q) vills = vills.filter((v) => (v[1] || "").toLowerCase().includes(q) || (v[2] || "").includes(q) || (v[5] || "").includes(q));
-
       const selV = document.getElementById("sel-village");
-      selV.innerHTML = `<option value="">-- गाँव चुनें (${vills.length}) --</option>` +
-        vills.slice(0, 500).map((v) => `<option value="${v[0]}">${v[2] ? v[2] + " (" + v[1] + ")" : v[1]}</option>`).join("");
+      selV.innerHTML = `<option value="">-- गाँव चुनें (${vills.length}) --</option>` + vills.slice(0, 500).map((v) => `<option value="${v[0]}">${v[2] ? v[2] + " (" + v[1] + ")" : v[1]}</option>`).join("");
       selV.disabled = false;
     }
 
-    function selectVillageByCode(vCode) {
+    async function selectVillageByCode(vCode) {
       if (!currentDistrictData) return;
       const v = currentDistrictData.villages.find((x) => x[0] === Number(vCode));
       if (!v) return;
+      selectedVillageCode = v[0];
+      selectedVillageName = v[1];
       const gp = currentDistrictData.gps.find((g) => g.lgd_code === v[4]);
       const blk = currentDistrictData.blocks.find((b) => b.lgd_code === v[3]);
       selectedLat = v[6] || currentDistrictData.district.latitude || 23.2599;
@@ -376,30 +689,26 @@
       loadWeather(selectedLat, selectedLon, selectedLabel);
 
       const badge = document.getElementById("selected-badge");
-      badge.textContent = `चयनित गाँव: ${selectedLabel}`;
+      badge.textContent = `गाँव: ${selectedLabel}`;
       badge.classList.remove("hidden");
 
       const box = document.getElementById("village-summary");
       box.classList.remove("hidden");
-      box.innerHTML = `
-        <div><strong>गाँव:</strong> ${v[2] || v[1]} (${v[1]}) • <strong>LGD कोड:</strong> ${v[0]} ${v[5] ? `• <strong>PIN:</strong> ${v[5]}` : ""}</div>
-        <div><strong>ग्राम पंचायत:</strong> ${gp ? (gp.name_hi || gp.name_en) : "—"} • <strong>ब्लॉक:</strong> ${blk ? (blk.name_hi || blk.name_en) : "—"} • <strong>जिला:</strong> ${currentDistrictData.district.name_hi || currentDistrictData.district.name_en}</div>
-      `;
-      localStorage.setItem("mp_sg_pages_village", JSON.stringify({ dCode: currentDistrictData.district.lgd_code, vCode: v[0] }));
-      const waMsg = encodeURIComponent(`नमस्ते Harsh Computer, मुझे किसान सेवा के संबंध में सहायता चाहिए।\nजिला: ${currentDistrictData.district.name_en}\nग्राम: ${v[1]}`);
-      document.getElementById("hh-wa").href = `https://wa.me/91${catalog.helper.contact_phone}?text=${waMsg}`;
+      let financeHtml = `<div><strong>आधिकारिक पोर्टल:</strong> <a href="https://egramswaraj.gov.in/" target="_blank" class="underline font-bold">eGramSwaraj ↗</a> • <a href="https://mppanchayatdarpan.gov.in/" target="_blank" class="underline font-bold">MP Panchayat Darpan ↗</a> • <a href="https://auditonline.gov.in/" target="_blank" class="underline font-bold">AuditOnline ↗</a></div>`;
+      if (API_BASE) {
+        try {
+          const vd = await (await apiFetch(`/api/villages/${v[0]}`)).json();
+          const totRec = (vd.financials || []).reduce((a, f) => a + Number(f.funds_received || 0), 0);
+          const totExp = (vd.financials || []).reduce((a, f) => a + Number(f.total_expenditure || 0), 0);
+          financeHtml += `<div class="p-2.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] mt-1"><strong>बैकएंड विकास डेटा:</strong> वित्तीय प्रविष्टियाँ: ${(vd.financials || []).length} (प्राप्त: ₹${totRec.toLocaleString("en-IN")}, व्यय: ₹${totExp.toLocaleString("en-IN")}) • विकास कार्य: ${(vd.projects || []).length}</div>`;
+        } catch {}
+      }
+      box.innerHTML = `<div><strong>गाँव:</strong> ${v[2] || v[1]} (${v[1]}) • <strong>LGD:</strong> ${v[0]} ${v[5] ? `• PIN: ${v[5]}` : ""}</div><div><strong>ग्राम पंचायत:</strong> ${gp ? (gp.name_hi || gp.name_en) : "—"} • <strong>ब्लॉक:</strong> ${blk ? (blk.name_hi || blk.name_en) : "—"} • <strong>जिला:</strong> ${currentDistrictData.district.name_hi || currentDistrictData.district.name_en}</div>${financeHtml}`;
     }
 
     function renderSchemes(cat) {
       const list = cat ? catalog.schemes.filter((s) => s.category === cat) : catalog.schemes;
-      document.getElementById("schemes-grid").innerHTML = list.map((s) => `
-        <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--bg)] space-y-1.5">
-          <div class="font-bold text-sm">${s.name_hi}</div>
-          <div>${s.description_hi}</div>
-          <div class="font-semibold text-green-800 dark:text-green-300">लाभ: ${s.benefits_hi}</div>
-          <a href="${s.official_url}" target="_blank" rel="noopener" class="inline-block mt-1 font-bold text-green-700 underline">आधिकारिक पोर्टल ↗</a>
-        </div>
-      `).join("");
+      document.getElementById("schemes-grid").innerHTML = list.map((s) => `<div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--bg)] space-y-1.5"><div class="font-bold text-sm">${s.name_hi}</div><div>${s.description_hi}</div><div class="font-semibold text-green-800 dark:text-green-300">लाभ: ${s.benefits_hi}</div><a href="${s.official_url}" target="_blank" rel="noopener" class="inline-block mt-1 font-bold text-green-700 underline">आधिकारिक पोर्टल ↗</a></div>`).join("");
     }
 
     function renderDiary() {
@@ -407,12 +716,7 @@
       let exp = 0, rev = 0;
       items.forEach((i) => { exp += Number(i.exp); rev += Number(i.rev); });
       document.getElementById("diary-summary").textContent = `कुल लागत: ₹${exp.toLocaleString("en-IN")} | कुल आय: ₹${rev.toLocaleString("en-IN")} | शुद्ध लाभ: ₹${(rev - exp).toLocaleString("en-IN")}`;
-      document.getElementById("diary-list").innerHTML = items.map((i, idx) => `
-        <div class="p-2 muted-box flex justify-between">
-          <span><strong>${i.crop}</strong> — लागत ₹${i.exp}, आय ₹${i.rev}</span>
-          <button type="button" onclick="delDiary(${idx})" class="text-red-600 font-bold">हटाएं</button>
-        </div>
-      `).join("");
+      document.getElementById("diary-list").innerHTML = items.map((i, idx) => `<div class="p-2 muted-box flex justify-between"><span><strong>${i.crop}</strong> — लागत ₹${i.exp}, आय ₹${i.rev}</span><button type="button" onclick="delDiary(${idx})" class="text-red-600 font-bold">हटाएं</button></div>`).join("");
     }
     window.delDiary = (idx) => {
       const items = JSON.parse(localStorage.getItem("mp_sg_diary") || "[]");
@@ -421,24 +725,262 @@
       renderDiary();
     };
 
+    function showAuthMsg(text, ok = true) {
+      const el = document.getElementById("auth-msg");
+      el.textContent = text;
+      el.className = `p-3 rounded-xl text-xs font-semibold ${ok ? "bg-emerald-50 text-emerald-950 border border-emerald-300" : "bg-red-50 text-red-900 border border-red-300"}`;
+      el.classList.remove("hidden");
+    }
+
     async function boot() {
       districts = await (await fetch(`${DATA_BASE}/districts.json`)).json();
       catalog = await (await fetch(`${DATA_BASE}/catalog.json`)).json();
 
-      const selD = document.getElementById("sel-district");
-      selD.innerHTML = `<option value="">-- जिला चुनें (${districts.length}) --</option>` +
-        districts.map((d) => `<option value="${d.lgd_code}">${d.name_hi ? d.name_hi + " (" + d.name_en + ")" : d.name_en}</option>`).join("");
+      const distOptions = `<option value="">-- जिला चुनें (${districts.length}) --</option>` + districts.map((d) => `<option value="${d.lgd_code}">${d.name_hi ? d.name_hi + " (" + d.name_en + ")" : d.name_en}</option>`).join("");
+      document.getElementById("sel-district").innerHTML = distOptions;
+      document.getElementById("reg-dist").innerHTML = distOptions;
 
-      selD.addEventListener("change", (e) => loadDistrict(e.target.value));
-      document.getElementById("sel-block").addEventListener("change", () => {
-        document.getElementById("sel-gp").value = "";
-        populateGpsAndVillages();
+      // Cascading Register Location Picker
+      document.getElementById("reg-dist").addEventListener("change", async (e) => {
+        const dc = e.target.value;
+        const rb = document.getElementById("reg-block"), rg = document.getElementById("reg-gp"), rv = document.getElementById("reg-vill");
+        rb.disabled = rg.disabled = rv.disabled = true;
+        if (!dc) return;
+        regDistrictData = await (await fetch(`${DATA_BASE}/d_${dc}.json`)).json();
+        rb.innerHTML = `<option value="">-- ब्लॉक --</option>` + regDistrictData.blocks.map((b) => `<option value="${b.lgd_code}">${b.name_hi || b.name_en}</option>`).join("");
+        rg.innerHTML = `<option value="">-- ग्राम पंचायत --</option>` + regDistrictData.gps.slice(0, 400).map((g) => `<option value="${g.lgd_code}">${g.name_hi || g.name_en}</option>`).join("");
+        rv.innerHTML = `<option value="">-- गाँव --</option>` + regDistrictData.villages.slice(0, 500).map((v) => `<option value="${v[0]}">${v[2] || v[1]}</option>`).join("");
+        rb.disabled = rg.disabled = rv.disabled = false;
       });
+      document.getElementById("reg-block").addEventListener("change", () => {
+        if (!regDistrictData) return;
+        const bc = Number(document.getElementById("reg-block").value || 0);
+        const gps = bc ? regDistrictData.gps.filter((g) => g.block_lgd_code === bc) : regDistrictData.gps;
+        const vills = bc ? regDistrictData.villages.filter((v) => v[3] === bc) : regDistrictData.villages;
+        document.getElementById("reg-gp").innerHTML = `<option value="">-- ग्राम पंचायत --</option>` + gps.map((g) => `<option value="${g.lgd_code}">${g.name_hi || g.name_en}</option>`).join("");
+        document.getElementById("reg-vill").innerHTML = `<option value="">-- गाँव --</option>` + vills.slice(0, 500).map((v) => `<option value="${v[0]}">${v[2] || v[1]}</option>`).join("");
+      });
+      document.getElementById("reg-gp").addEventListener("change", () => {
+        if (!regDistrictData) return;
+        const gc = Number(document.getElementById("reg-gp").value || 0);
+        const vills = gc ? regDistrictData.villages.filter((v) => v[4] === gc) : regDistrictData.villages;
+        document.getElementById("reg-vill").innerHTML = `<option value="">-- गाँव --</option>` + vills.map((v) => `<option value="${v[0]}">${v[2] || v[1]}</option>`).join("");
+      });
+
+      // Auth Tabs & Forms
+      document.getElementById("tab-login").addEventListener("click", () => {
+        document.getElementById("form-login").classList.remove("hidden");
+        document.getElementById("form-register").classList.add("hidden");
+      });
+      document.getElementById("tab-register").addEventListener("click", () => {
+        document.getElementById("form-register").classList.remove("hidden");
+        document.getElementById("form-login").classList.add("hidden");
+      });
+
+      document.getElementById("form-login").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!API_BASE) return showAuthMsg("लॉगिन करने के लिए पहले ऊपर Backend Server (http://localhost:3000 या Render URL) कनेक्ट करें।", false);
+        const r = await apiFetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identifier: document.getElementById("login-id").value, password: document.getElementById("login-pass").value }),
+        });
+        const d = await r.json();
+        if (!r.ok) return showAuthMsg(d.error || "Login failed", false);
+        if (d.token) { AUTH_TOKEN = d.token; localStorage.setItem("mp_sg_auth_token", d.token); }
+        currentUser = d.user;
+        renderAuthState(d);
+        showAuthMsg("लॉगिन सफल!");
+        loadAdminDashboard();
+      });
+
+      document.getElementById("form-register").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!API_BASE) return showAuthMsg("रजिस्ट्रेशन के लिए पहले ऊपर Backend Server कनेक्ट करें।", false);
+        const dCode = Number(document.getElementById("reg-dist").value || 0);
+        const vCode = Number(document.getElementById("reg-vill").value || 0);
+        if (!dCode || !vCode) return showAuthMsg("कृपया अपना जिला और गाँव चुनें।", false);
+        const r = await apiFetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fullName: document.getElementById("reg-name").value,
+            phone: document.getElementById("reg-phone").value || undefined,
+            email: document.getElementById("reg-email").value || undefined,
+            password: document.getElementById("reg-pass").value,
+            preferredDistrictLgd: dCode,
+            preferredBlockLgd: Number(document.getElementById("reg-block").value || 0) || null,
+            preferredGpLgd: Number(document.getElementById("reg-gp").value || 0) || null,
+            preferredVillageLgd: vCode,
+            consentAccepted: true,
+          }),
+        });
+        const d = await r.json();
+        if (!r.ok) return showAuthMsg(d.error || "Registration failed", false);
+        if (d.token) { AUTH_TOKEN = d.token; localStorage.setItem("mp_sg_auth_token", d.token); }
+        currentUser = d.user;
+        renderAuthState(d);
+        showAuthMsg("खाता बन गया और आपका गाँव सहेजा गया!");
+      });
+
+      document.getElementById("save-current-village-profile").addEventListener("click", async () => {
+        if (!API_BASE || !currentDistrictData) return;
+        const r = await apiFetch("/api/auth/profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            preferredDistrictLgd: currentDistrictData.district.lgd_code,
+            preferredVillageLgd: selectedVillageCode,
+          }),
+        });
+        const d = await r.json();
+        if (r.ok) {
+          if (d.token) { AUTH_TOKEN = d.token; localStorage.setItem("mp_sg_auth_token", d.token); }
+          renderAuthState(d);
+          showAuthMsg("प्रोफ़ाइल में गाँव सहेजा गया!");
+        }
+      });
+
+      document.getElementById("btn-logout").addEventListener("click", async () => {
+        if (API_BASE) await apiFetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+        AUTH_TOKEN = "";
+        localStorage.removeItem("mp_sg_auth_token");
+        currentUser = null;
+        renderAuthState(null);
+        loadAdminDashboard();
+      });
+
+      // Admin Actions
+      document.getElementById("admin-refresh-btn").addEventListener("click", loadAdminDashboard);
+      document.getElementById("sync-all-mp-btn").addEventListener("click", async () => {
+        const st = document.getElementById("sync-all-status");
+        st.textContent = "Sync All Madhya Pradesh चल रहा है...";
+        const r = await apiFetch("/api/admin/sync-all", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dataGovApiKey: document.getElementById("admin-datagov-key").value || undefined }),
+        });
+        const d = await r.json();
+        st.textContent = `स्थिति: ${d.status} | Fetched: ${d.records_fetched} | Upserted: ${d.records_upserted} | Failed: ${d.failed_requests}`;
+        loadAdminDashboard();
+      });
+      document.getElementById("bulk-upload-btn").addEventListener("click", async () => {
+        const f = document.getElementById("bulk-file-input").files[0];
+        if (!f) return;
+        const fd = new FormData();
+        fd.append("file", f);
+        const r = await apiFetch("/api/admin/bulk-import", { method: "POST", body: fd });
+        const d = await r.json();
+        document.getElementById("bulk-upload-msg").textContent = r.ok ? `Inserted: ${d.inserted}, Skipped Dups: ${d.skipped_duplicates}` : d.error;
+        loadAdminDashboard();
+      });
+      document.getElementById("cfg-save-btn").addEventListener("click", async () => {
+        const r = await apiFetch("/api/admin/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            serviceName: document.getElementById("cfg-brand").value || "Harsh Computer",
+            contactPerson: document.getElementById("cfg-person").value || "Harsh Tiwari",
+            contactPhone: document.getElementById("cfg-phone").value || "8435273042",
+            whatsappPhone: document.getElementById("cfg-wa").value || "918435273042",
+            workingHours: "सोमवार - शनिवार: सुबह 9:00 से शाम 7:00 बजे तक",
+            isAvailable: true,
+          }),
+        });
+        document.getElementById("cfg-msg").textContent = r.ok ? "सहेजा गया!" : "त्रुटि";
+      });
+
+      // Gram Mitra AI & Crop AI
+      document.getElementById("gm-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const q = document.getElementById("gm-input").value.trim();
+        if (!q) return;
+        const chat = document.getElementById("gm-chat");
+        chat.innerHTML += `<div><strong>आप:</strong> ${q}</div>`;
+        document.getElementById("gm-input").value = "";
+        if (!API_BASE) {
+          chat.innerHTML += `<div class="text-amber-800"><strong>Gram Mitra:</strong> पूर्ण RAG AI उत्तर के लिए ऊपर Backend Server (http://localhost:3000) कनेक्ट करें, या सहायता हेतु Harsh Helper (8435273042) से संपर्क करें।</div>`;
+          return;
+        }
+        const r = await apiFetch("/api/ai/gram-mitra", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: q, villageLgdCode: selectedVillageCode, language: "hi" }),
+        });
+        const d = await r.json();
+        chat.innerHTML += `<div><strong>Gram Mitra AI:</strong> ${d.answer}</div>`;
+        chat.scrollTop = chat.scrollHeight;
+      });
+      document.getElementById("gm-voice-btn").addEventListener("click", () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) return alert("वॉइस इनपुट उपलब्ध नहीं है।");
+        const rec = new SR(); rec.lang = "hi-IN";
+        rec.onresult = (ev) => { document.getElementById("gm-input").value = ev.results?.[0]?.[0]?.transcript || ""; };
+        rec.start();
+      });
+      document.getElementById("crop-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const box = document.getElementById("crop-result");
+        if (!API_BASE) {
+          box.innerHTML = `<div class="p-2.5 rounded bg-amber-50 text-black">ICAR परामर्श: बिना विशेषज्ञ/KVK पुष्टि के रासायनिक छिड़काव न करें। AI विज़न हेतु Backend Server कनेक्ट करें।</div>`;
+          return;
+        }
+        const r = await apiFetch("/api/ai/crop-disease", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cropName: document.getElementById("crop-name").value, symptomsText: document.getElementById("crop-symptoms").value }),
+        });
+        const d = await r.json();
+        box.innerHTML = `<div class="p-2.5 muted-box"><strong>${d.probableCrop}:</strong> ${d.simpleHindiSummary}<div class="text-[11px] text-amber-800 mt-1">${d.uncertaintyWarningHi}</div></div>`;
+      });
+
+      // Helper callback & Complaints
+      document.getElementById("hh-req-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!API_BASE) return (document.getElementById("hh-req-msg").textContent = "ऑनलाइन फॉर्म हेतु ऊपर Backend कनेक्ट करें या सीधे 8435273042 पर कॉल/WhatsApp करें।");
+        const r = await apiFetch("/api/helper", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            requesterName: document.getElementById("hh-r-name").value,
+            requesterPhone: document.getElementById("hh-r-phone").value,
+            districtName: selectedDistrictName,
+            villageName: selectedVillageName,
+            serviceType: "General Assistance",
+            requestMode: "callback",
+            description: document.getElementById("hh-r-desc").value,
+          }),
+        });
+        const d = await r.json();
+        document.getElementById("hh-req-msg").textContent = r.ok ? `अनुरोध दर्ज! ट्रैकिंग कोड: ${d.trackingCode}` : d.error;
+      });
+      document.getElementById("cmp-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!API_BASE) return (document.getElementById("cmp-msg").textContent = "शिकायत दर्ज करने के लिए Backend कनेक्ट करें या CM हेल्पलाइन 181 पर संपर्क करें।");
+        const r = await apiFetch("/api/complaints", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            villageLgdCode: selectedVillageCode,
+            districtName: selectedDistrictName || "Madhya Pradesh",
+            villageName: selectedVillageName || "Village",
+            category: "damaged_road",
+            title: document.getElementById("cmp-title").value,
+            description: document.getElementById("cmp-desc").value,
+          }),
+        });
+        const d = await r.json();
+        document.getElementById("cmp-msg").textContent = r.ok ? `दर्ज! कोड: ${d.trackingCode}` : d.error;
+      });
+
+      // Village selector listeners
+      document.getElementById("sel-district").addEventListener("change", (e) => loadDistrict(e.target.value));
+      document.getElementById("sel-block").addEventListener("change", () => { document.getElementById("sel-gp").value = ""; populateGpsAndVillages(); });
       document.getElementById("sel-gp").addEventListener("change", populateGpsAndVillages);
       document.getElementById("village-filter").addEventListener("input", populateGpsAndVillages);
       document.getElementById("save-village-btn").addEventListener("click", () => {
-        const vCode = document.getElementById("sel-village").value;
-        if (vCode) selectVillageByCode(vCode);
+        const vc = document.getElementById("sel-village").value;
+        if (vc) selectVillageByCode(vc);
       });
       document.getElementById("sat-fetch-btn").addEventListener("click", () => fetchPlanetaryComputer(selectedLat, selectedLon));
       document.getElementById("gps-btn").addEventListener("click", () => {
@@ -448,59 +990,30 @@
             const distSq = (d.latitude - pos.coords.latitude) ** 2 + (d.longitude - pos.coords.longitude) ** 2;
             if (distSq < bestDist) { bestDist = distSq; best = d; }
           }
-          selD.value = String(best.lgd_code);
+          document.getElementById("sel-district").value = String(best.lgd_code);
           loadDistrict(best.lgd_code);
         });
       });
-
       document.getElementById("osm-btn").addEventListener("click", async () => {
         if (!osmLayer) return;
         osmLayer.clearLayers();
         const q = `[out:json][timeout:8];(node["amenity"~"school|hospital|clinic|bank|marketplace"](around:6000,${selectedLat},${selectedLon}););out body 25;`;
-        const r = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(q) });
-        const d = await r.json();
-        (d.elements || []).forEach((el) => {
-          L.circleMarker([el.lat, el.lon], { radius: 7, fillColor: "#166534", color: "#fff", weight: 2, fillOpacity: 0.9 })
-            .bindPopup(`<strong>${el.tags?.name || el.tags?.amenity}</strong>`)
-            .addTo(osmLayer);
-        });
+        const d = await (await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(q) })).json();
+        (d.elements || []).forEach((el) => L.circleMarker([el.lat, el.lon], { radius: 7, fillColor: "#166534", color: "#fff", weight: 2, fillOpacity: 0.9 }).bindPopup(`<strong>${el.tags?.name || el.tags?.amenity}</strong>`).addTo(osmLayer));
       });
 
-      // Render Catalog Sections
+      // Catalog render
       document.getElementById("hh-hours").textContent = catalog.helper.working_hours;
-      document.getElementById("hh-fees").innerHTML = catalog.helper.fee_schedule.map((f) => `
-        <div class="p-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] flex justify-between gap-2">
-          <div><div class="font-bold">${f.service}</div><div class="opacity-75">${f.note}</div></div>
-          <span class="font-extrabold text-green-800 dark:text-green-300 shrink-0">${f.fee}</span>
-        </div>
-      `).join("");
-
-      document.getElementById("kisan-grid").innerHTML = catalog.kisan_services.map((k) => `
-        <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] space-y-1">
-          <div class="font-bold text-sm">${k.name_hi}</div>
-          <div class="opacity-80">${k.description_hi}</div>
-          <a href="${k.official_url}" target="_blank" rel="noopener" class="inline-block font-bold text-green-700 underline">आधिकारिक पोर्टल ↗</a>
-        </div>
-      `).join("");
-
+      document.getElementById("hh-fees").innerHTML = catalog.helper.fee_schedule.map((f) => `<div class="p-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] flex justify-between gap-2"><div><div class="font-bold">${f.service}</div><div class="opacity-75">${f.note}</div></div><span class="font-extrabold text-green-800 dark:text-green-300 shrink-0">${f.fee}</span></div>`).join("");
+      document.getElementById("kisan-grid").innerHTML = catalog.kisan_services.map((k) => `<div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] space-y-1"><div class="font-bold text-sm">${k.name_hi}</div><div class="opacity-80">${k.description_hi}</div><a href="${k.official_url}" target="_blank" rel="noopener" class="inline-block font-bold text-green-700 underline">आधिकारिक पोर्टल ↗</a></div>`).join("");
       renderSchemes("");
       document.getElementById("scheme-cat").addEventListener("change", (e) => renderSchemes(e.target.value));
-
-      document.getElementById("mandi-list").innerHTML = catalog.mandis.slice(0, 25).map((m) => `
-        <div class="p-2.5 muted-box flex justify-between items-center">
-          <div><strong>${m.commodity_hi}</strong> — ${m.mandi_name} (${m.district_name})</div>
-          <div class="font-extrabold text-green-800 dark:text-green-300">₹${m.modal_price}/क्विं.</div>
-        </div>
-      `).join("");
+      document.getElementById("mandi-list").innerHTML = catalog.mandis.slice(0, 25).map((m) => `<div class="p-2.5 muted-box flex justify-between items-center"><div><strong>${m.commodity_hi}</strong> — ${m.mandi_name} (${m.district_name})</div><div class="font-extrabold text-green-800 dark:text-green-300">₹${m.modal_price}/क्विं.</div></div>`).join("");
 
       document.getElementById("diary-form").addEventListener("submit", (e) => {
         e.preventDefault();
         const items = JSON.parse(localStorage.getItem("mp_sg_diary") || "[]");
-        items.unshift({
-          crop: document.getElementById("d-crop").value,
-          exp: Number(document.getElementById("d-exp").value),
-          rev: Number(document.getElementById("d-rev").value),
-        });
+        items.unshift({ crop: document.getElementById("d-crop").value, exp: Number(document.getElementById("d-exp").value), rev: Number(document.getElementById("d-rev").value) });
         localStorage.setItem("mp_sg_diary", JSON.stringify(items));
         e.target.reset();
         renderDiary();
@@ -508,15 +1021,17 @@
       document.getElementById("diary-export").addEventListener("click", () => {
         const items = JSON.parse(localStorage.getItem("mp_sg_diary") || "[]");
         const csv = "Crop,Expense,Revenue,NetProfit\n" + items.map((i) => `"${i.crop}",${i.exp},${i.rev},${i.rev - i.exp}`).join("\n");
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-        a.download = "kisan-diary.csv";
-        a.click();
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "kisan-diary.csv"; a.click();
       });
       renderDiary();
 
+      // Backend Connector handlers
+      document.getElementById("api-connect-btn").addEventListener("click", () => probeBackend(document.getElementById("api-base-input").value));
+      document.getElementById("api-local-btn").addEventListener("click", () => probeBackend("http://localhost:3000"));
+
       initMap(selectedLat, selectedLon);
       loadWeather(selectedLat, selectedLon, selectedLabel);
+      await probeBackend(API_BASE || "http://localhost:3000");
     }
     boot();
   </script>

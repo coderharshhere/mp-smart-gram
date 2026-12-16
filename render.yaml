@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: mp-smart-gram
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: ADMIN_BOOTSTRAP_EMAIL
+        value: harsh.computer@mpsmartgram.in
+      - key: ADMIN_BOOTSTRAP_PASSWORD
+        sync: false
+      - key: DATA_GOV_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ALLOWED_CORS_ORIGINS
+        value: https://coderharshhere.github.io
